@@ -43,15 +43,23 @@ static int	send_timed(t_ping *ping, const struct sockaddr_in *address,
 	return (send_echo(ping, address));
 }
 
+static int	is_expired(const t_ping *ping, const struct timeval *start)
+{
+	return (ping->timeout > 0
+		&& elapsed_us(start) >= ping->timeout * INTERVAL_US);
+}
+
 int	run_loop(t_ping *ping, const struct sockaddr_in *address)
 {
+	struct timeval	start;
 	struct timeval	last_send;
 	long			delay_us;
 	int				status;
 
 	signal(SIGINT, handle_sigint);
+	gettimeofday(&start, NULL);
 	status = send_timed(ping, address, &last_send);
-	while (status != -1 && !g_stop)
+	while (status != -1 && !g_stop && !is_expired(ping, &start))
 	{
 		delay_us = INTERVAL_US - elapsed_us(&last_send);
 		if (delay_us <= 0)

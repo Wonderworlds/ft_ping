@@ -9,13 +9,16 @@ void	print_help(void)
 	ft_printf("      --ttl=N                specify N as time-to-live\n");
 	ft_printf("  -T, --tos=NUM              set type of service (TOS) to NUM\n");
 	ft_printf("  -v, --verbose              verbose output\n");
+	ft_printf("  -w, --timeout=N            stop after N seconds\n");
 	ft_printf("  -?, --help                 give this help list\n");
 	ft_printf("      --usage                give a short usage message\n");
 }
 
 void	print_usage(void)
 {
-	ft_printf("Usage: ft_ping [-rv?] [-T NUM] [--ignore-routing] [--ttl=N] [--tos=NUM] [--verbose] [--help] [--usage] HOST ...\n");
+	ft_printf("Usage: ft_ping [-rv?] [-T NUM] [-w N] [--ignore-routing]");
+	ft_printf(" [--ttl=N]\n            [--tos=NUM] [--verbose] [--timeout=N]");
+	ft_printf(" [--help] [--usage]\n            HOST ...\n");
 }
 
 t_parse	usage_error(void)
