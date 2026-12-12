@@ -1,0 +1,7 @@
+ft_ping
+ft_ping.debug
+obj/
+debugobj/
+*.o
+*.d
+*.a

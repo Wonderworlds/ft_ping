@@ -1,0 +1,49 @@
+# Test environment for ft_ping
+#   make up      -> build & start containers
+#   make shell   -> open a shell in the ft_ping container
+#   make down    -> stop everything
+#
+# Inside the ft_ping container:
+#   make && ./ft_ping target          # ping the sibling container by hostname
+#   ping target                       # reference inetutils-2.0 (ping -V)
+#   ./ft_ping -v 8.8.8.8 / google.com # outside world
+#   ./ft_ping 10.42.0.250             # unreachable host (no reply)
+#   tc qdisc add dev eth0 root netem loss 30% delay 50ms   # simulate bad network
+#   tc qdisc del dev eth0 root                              # back to normal
+#   ./ft_ping -v --ttl 1 8.8.8.8      # (bonus) "Time to live exceeded" error
+
+services:
+  ft_ping:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: ft_ping
+    hostname: ft_ping
+    volumes:
+      - .:/ft_ping
+    working_dir: /ft_ping
+    cap_add:
+      - NET_RAW      # raw ICMP socket
+      - NET_ADMIN    # tc / iptables to simulate loss, drop, TTL errors
+    networks:
+      pingnet:
+        ipv4_address: 10.42.0.10
+    stdin_open: true
+    tty: true
+
+  # Second host to ping on the same LAN (also resolvable as "target")
+  target:
+    image: debian:bookworm-slim
+    container_name: ft_ping_target
+    hostname: target
+    command: ["sleep", "infinity"]
+    networks:
+      pingnet:
+        ipv4_address: 10.42.0.20
+
+networks:
+  pingnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.42.0.0/24
