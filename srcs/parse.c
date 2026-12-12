@@ -1,5 +1,16 @@
 #include "ft_ping.h"
 
+static t_parse	missing_argument(char **argv)
+{
+	if (optopt > 0 && optopt < OPT_HELP)
+		ft_fprintf(STDERR_FILENO,
+			"ft_ping: option requires an argument -- '%c'\n", optopt);
+	else
+		ft_fprintf(STDERR_FILENO, "ft_ping: option '%s' requires an argument\n",
+			argv[optind - 1]);
+	return (usage_error());
+}
+
 static t_parse	invalid_option(char **argv)
 {
 	if (optopt > 0 && optopt < OPT_HELP)
@@ -14,6 +25,10 @@ static t_parse	handle_option(int option, char **argv, t_ping *ping)
 {
 	if (option == 'v')
 		ping->verbose = 1;
+	else if (option == OPT_TTL)
+		return (handle_value(option, ping));
+	else if (option == ':')
+		return (missing_argument(argv));
 	else if (option == OPT_HELP || (option == '?' && optopt == '?'))
 	{
 		print_help();
@@ -33,6 +48,7 @@ static t_parse	parse_options(int argc, char **argv, t_ping *ping)
 {
 	static const struct option	long_options[] = {
 	{"verbose", no_argument, NULL, 'v'},
+	{"ttl", required_argument, NULL, OPT_TTL},
 	{"help", no_argument, NULL, OPT_HELP},
 	{"usage", no_argument, NULL, OPT_USAGE},
 	{NULL, 0, NULL, 0}};
@@ -43,7 +59,7 @@ static t_parse	parse_options(int argc, char **argv, t_ping *ping)
 	result = PARSE_OK;
 	while (result == PARSE_OK)
 	{
-		option = getopt_long(argc, argv, "v", long_options, NULL);
+		option = getopt_long(argc, argv, ":v", long_options, NULL);
 		if (option == -1)
 			break ;
 		result = handle_option(option, argv, ping);

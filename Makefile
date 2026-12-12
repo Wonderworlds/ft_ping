@@ -24,7 +24,7 @@ OBJDIR				:=	./obj
 DEBUGDIR			:=	./debugobj
 
 SRCS				:=	main.c parse.c usage.c resolve.c socket.c send.c recv.c \
-						print.c loop.c stats.c error.c
+						print.c loop.c stats.c error.c options.c
 
 CC					:=	cc
 RM					:=	rm

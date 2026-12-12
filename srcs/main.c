@@ -37,7 +37,7 @@ int	main(int argc, char **argv)
 		return (0);
 	if (result == PARSE_ERROR)
 		return (EX_USAGE);
-	ping.fd = open_socket();
+	ping.fd = open_socket(&ping);
 	if (ping.fd == -1)
 		return (1);
 	ping.id = getpid() & 0xFFFF;
