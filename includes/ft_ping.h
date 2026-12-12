@@ -6,9 +6,16 @@
 # include <string.h>
 # include <unistd.h>
 
-
 # include "libft.h"
 
-/* TODO: structs (options, stats, ping context) & prototypes */
+typedef struct s_ping
+{
+    int count;         // Number of packets to send
+    int interval;      // Interval between packets in seconds
+    int ttl;           // Time to live for packets
+    int verbose;       // Verbose output flag
+    char *destination; // Destination IP or DNS name
+} t_ping;
+
 
 #endif
