@@ -54,16 +54,16 @@ static char	*print_format2(t_strlist *s, va_list *arg, int *ismalloc)
 	return (print_format3(s, arg, ismalloc));
 }
 
-static size_t	end_printf_format(char *str, int ismalloc)
+static size_t	end_printf_format(int fd, char *str, int ismalloc)
 {
 	size_t	len;
 
 	if (!str)
 	{
-		ft_putstr_fd("(null)", 1);
+		ft_putstr_fd("(null)", fd);
 		return (6);
 	}
-	ft_putstr_fd(str, 1);
+	ft_putstr_fd(str, fd);
 	len = ft_strlen(str);
 	if (ismalloc)
 		free(str);
@@ -81,16 +81,16 @@ size_t	print_format(t_strlist *s, va_list *arg)
 	{
 		if (s->type == '%')
 		{
-			ft_putchar_fd('%', 1);
+			ft_putchar_fd('%', s->fd);
 			return (1);
 		}
 		else if (s->type == 'c')
 		{
-			ft_putchar_fd((char)(va_arg(*arg, int)), 1);
+			ft_putchar_fd((char)(va_arg(*arg, int)), s->fd);
 			return (1);
 		}
 	}
-	return (end_printf_format(str, ismalloc));
+	return (end_printf_format(s->fd, str, ismalloc));
 }
 
 size_t	print_lst(void *data, va_list *arg)
@@ -100,7 +100,7 @@ size_t	print_lst(void *data, va_list *arg)
 	tmp = (struct str_list *)data;
 	if (tmp->form == 0)
 	{
-		ft_putstr_fd(tmp->str, 1);
+		ft_putstr_fd(tmp->str, tmp->fd);
 		return (ft_strlen(tmp->str));
 	}
 	else

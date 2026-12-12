@@ -2,23 +2,23 @@
 
 void usage()
 {
-    printf("Usage\n");
-    printf("\tft_ping [options] <destination>\n");
-    printf("\n");
-    printf("Options:\n");
-    printf("\t<destination>      dns name or ip address\n");
-    printf("\t-c <count>         stop after <count> replies\n");
-    printf("\t-h                 print help and exit\n");
-    printf("\t-i <interval>      seconds between sending each packet\n");
-    printf("\t-t <ttl>           define time to live\n");
-    printf("\t-v                 verbose output\n");
-    printf("\n");
-    printf("For more details see ping(8).\n");
+    ft_printf("Usage\n");
+    ft_printf("\tft_ping [options] <destination>\n");
+    ft_printf("\n");
+    ft_printf("Options:\n");
+    ft_printf("\t<destination>      dns name or ip address\n");
+    ft_printf("\t-c <count>         stop after <count> replies\n");
+    ft_printf("\t-h                 print help and exit\n");
+    ft_printf("\t-i <interval>      seconds between sending each packet\n");
+    ft_printf("\t-t <ttl>           define time to live\n");
+    ft_printf("\t-v                 verbose output\n");
+    ft_printf("\n");
+    ft_printf("For more details see ping(8).\n");
 }
 
 int _error(const char *msg)
 {
-    fprintf(stderr, "Error: %s\n", msg);
+    ft_fprintf(STDERR_FILENO, "Error: %s\n", msg);
     usage();
     return 1;
 }
@@ -39,7 +39,7 @@ int validate_args(int argc, char **argv, t_ping *ping)
                 ping->destination = argv[index];
             else
             {
-                fprintf(stderr, "Error: Multiple destination arguments provided.\n");
+                ft_fprintf(STDERR_FILENO, "Error: Multiple destination arguments provided.\n");
                 return 1;
             }
         }
@@ -66,7 +66,7 @@ int validate_args(int argc, char **argv, t_ping *ping)
 
                     default:
                     {
-                        fprintf(stderr, "Error: Invalid option '%c'.\n", argv[index][j]);
+                        ft_fprintf(STDERR_FILENO, "Error: Invalid option '%c'.\n", argv[index][j]);
                         return 1;
                     }
                     }
@@ -109,14 +109,14 @@ int validate_args(int argc, char **argv, t_ping *ping)
 
                 default:
                 {
-                    fprintf(stderr, "Error: Invalid option '%c'.\n", argv[index][j]);
+                    ft_fprintf(STDERR_FILENO, "Error: Invalid option '%c'.\n", argv[index][j]);
                     return 1;
                 }
                 }
             }
             else
             {
-                fprintf(stderr, "Error: Invalid option '%s'.\n", argv[index]);
+                ft_fprintf(STDERR_FILENO, "Error: Invalid option '%s'.\n", argv[index]);
                 break;
             }
         }
@@ -125,7 +125,7 @@ int validate_args(int argc, char **argv, t_ping *ping)
 
     if (ping->destination == NULL)
     {
-        fprintf(stderr, "ft_ping: usage error: Destination address required\n");
+        ft_fprintf(STDERR_FILENO, "ft_ping: usage error: Destination address required\n");
         return 1;
     }
 
@@ -137,19 +137,18 @@ int validate_args(int argc, char **argv, t_ping *ping)
 
 void print_ping_info(const t_ping *ping)
 {
-    printf("Ping Information:\n");
-    printf("Destination: %s\n", ping->destination ? ping->destination : "NULL");
-    printf("Count: %d\n", ping->count);
-    printf("Interval: %d seconds\n", ping->interval);
-    printf("TTL: %d\n", ping->ttl);
-    printf("Verbose: %s\n", ping->verbose ? "Enabled" : "Disabled");
+    ft_printf("Ping Information:\n");
+    ft_printf("Destination: %s\n", ping->destination ? ping->destination : "NULL");
+    ft_printf("Count: %d\n", ping->count);
+    ft_printf("Interval: %d seconds\n", ping->interval);
+    ft_printf("TTL: %d\n", ping->ttl);
+    ft_printf("Verbose: %s\n", ping->verbose ? "Enabled" : "Disabled");
 }
 
 int main(int argc, char **argv)
 {
     t_ping ping = {-1, 1, 64, 0, NULL};
     int validate_result;
-
     validate_result = validate_args(argc, argv, &ping);
     if (validate_result == 1)
     {

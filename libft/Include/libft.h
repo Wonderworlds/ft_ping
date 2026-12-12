@@ -36,6 +36,7 @@ typedef struct str_list
 	int		plus;
 	int		dot;
 	int		width;
+	int		fd;
 }			t_strlist;
 
 int		ok_char(char c);
@@ -49,6 +50,8 @@ char	*ft_str_toupper(char *s);
 char	*ft_tohex(unsigned int nb);
 
 int		ft_printf(const char *format, ...);
+int		ft_fprintf(int fd, const char *format, ...);
+int		ft_vfprintf(int fd, const char *format, va_list *args);
 char	*ft_getaddr(void *ptr);
 size_t	print_format(t_strlist *s, va_list *arg);
 size_t	print_lst(void *data, va_list *arg);

@@ -22,7 +22,7 @@ SRCS_FILES	=	ft_atoi.c ft_bzero.c ft_calloc.c ft_convert.c ft_getaddr.c \
 				ft_striteri.c ft_strjoin.c ft_strlcat.c ft_strlcpy.c \
 				ft_strlen.c ft_strmapi.c ft_strncmp.c ft_strnstr.c \
 				ft_strrchr.c ft_strtrim.c ft_struct_utils.c ft_substr.c \
-				ft_tohex.c ft_tolower.c ft_toupper.c ft_utils.c
+				ft_tohex.c ft_tolower.c ft_toupper.c ft_utils.c ft_fprintf.c 
 SRCS		=	$(addprefix $(SRCS_PATH), $(SRCS_FILES))
 OBJS		=	$(SRCS:.c=.o)
 INCLUDE		=	Include/

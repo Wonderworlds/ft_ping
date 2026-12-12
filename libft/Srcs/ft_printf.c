@@ -75,25 +75,44 @@ int	parse_str(t_list **lst, const char *f)
 	return (1);
 }
 
-int	ft_printf(const char *format, ...)
+static void	set_fd(t_list *node, int fd)
 {
-	va_list	myargs;
+	while (node)
+	{
+		((t_strlist *)node->content)->fd = fd;
+		node = node->next;
+	}
+}
+
+int	ft_vfprintf(int fd, const char *format, va_list *args)
+{
 	t_list	**lst;
-	size_t	len;
+	int		len;
 
 	if (!format)
 		return (0);
-	lst = 0;
-	lst = malloc(sizeof(t_list **));
+	lst = malloc(sizeof(*lst));
 	if (!lst)
 		return (0);
 	*lst = 0;
-	if (parse_str(lst, format) == -1)
-		return (0);
-	va_start(myargs, format);
-	len = ft_lstiter_printf(*lst, &myargs, &print_lst);
+	len = 0;
+	if (parse_str(lst, format) != -1)
+	{
+		set_fd(*lst, fd);
+		len = ft_lstiter_printf(*lst, args, &print_lst);
+	}
 	ft_lstclear(lst, &ft_clear_flst);
 	free(lst);
-	va_end(myargs);
+	return (len);
+}
+
+int	ft_printf(const char *format, ...)
+{
+	va_list	args;
+	int		len;
+
+	va_start(args, format);
+	len = ft_vfprintf(STDOUT_FILENO, format, &args);
+	va_end(args);
 	return (len);
 }
