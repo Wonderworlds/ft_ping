@@ -31,6 +31,8 @@ t_parse	handle_value(int option, t_ping *ping)
 		status = parse_number(optarg, 1, 255, &ping->ttl);
 	else if (option == 'T')
 		status = parse_number(optarg, 0, 255, &ping->tos);
+	else if (option == 'l')
+		status = parse_number(optarg, 0, INT_MAX, &ping->preload);
 	else
 		status = parse_number(optarg, 1, INT_MAX, &ping->timeout);
 	if (status == -1)

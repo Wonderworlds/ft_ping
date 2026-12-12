@@ -49,6 +49,20 @@ static int	is_expired(const t_ping *ping, const struct timeval *start)
 		&& elapsed_us(start) >= ping->timeout * INTERVAL_US);
 }
 
+static int	send_preload(t_ping *ping, const struct sockaddr_in *address)
+{
+	int	count;
+
+	count = 0;
+	while (count < ping->preload && !g_stop)
+	{
+		if (send_echo(ping, address) == -1)
+			return (-1);
+		count++;
+	}
+	return (0);
+}
+
 int	run_loop(t_ping *ping, const struct sockaddr_in *address)
 {
 	struct timeval	start;
@@ -58,14 +72,20 @@ int	run_loop(t_ping *ping, const struct sockaddr_in *address)
 
 	signal(SIGINT, handle_sigint);
 	gettimeofday(&start, NULL);
+	if (send_preload(ping, address) == -1)
+		return (-1);
 	status = send_timed(ping, address, &last_send);
-	while (status != -1 && !g_stop && !is_expired(ping, &start))
+	while (status != -1 && !g_stop)
 	{
 		delay_us = INTERVAL_US - elapsed_us(&last_send);
-		if (delay_us <= 0)
-			status = send_timed(ping, address, &last_send);
-		else
+		if (delay_us > 0)
 			status = wait_packet(ping, delay_us);
+		else
+		{
+			status = send_timed(ping, address, &last_send);
+			if (is_expired(ping, &start))
+				break ;
+		}
 	}
 	if (status == -1)
 		return (-1);

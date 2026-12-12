@@ -57,6 +57,7 @@ typedef struct s_ping
 	int			tos;
 	int			dont_route;
 	int			timeout;
+	int			preload;
 }	t_ping;
 
 typedef struct s_packet
