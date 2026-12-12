@@ -1,0 +1,65 @@
+#include "ft_ping.h"
+
+static volatile sig_atomic_t	g_stop;
+
+static void	handle_sigint(int signal_number)
+{
+	(void)signal_number;
+	g_stop = 1;
+}
+
+static int	wait_packet(t_ping *ping, long delay_us)
+{
+	struct timeval	timeout;
+	fd_set			set;
+	t_reply			reply;
+	int				status;
+
+	timeout.tv_sec = delay_us / INTERVAL_US;
+	timeout.tv_usec = delay_us % INTERVAL_US;
+	FD_ZERO(&set);
+	FD_SET(ping->fd, &set);
+	status = select(ping->fd + 1, &set, NULL, NULL, &timeout);
+	if (status == -1 && errno != EINTR)
+	{
+		ft_fprintf(STDERR_FILENO, "ft_ping: select: %s\n", strerror(errno));
+		return (-1);
+	}
+	if (status <= 0)
+		return (0);
+	status = recv_reply(ping, &reply);
+	if (status == 1)
+	{
+		update_stats(&ping->stats, reply.rtt_us);
+		print_reply(&reply);
+	}
+	return (status);
+}
+
+static int	send_timed(t_ping *ping, const struct sockaddr_in *address,
+		struct timeval *last_send)
+{
+	gettimeofday(last_send, NULL);
+	return (send_echo(ping, address));
+}
+
+int	run_loop(t_ping *ping, const struct sockaddr_in *address)
+{
+	struct timeval	last_send;
+	long			delay_us;
+	int				status;
+
+	signal(SIGINT, handle_sigint);
+	status = send_timed(ping, address, &last_send);
+	while (status != -1 && !g_stop)
+	{
+		delay_us = INTERVAL_US - elapsed_us(&last_send);
+		if (delay_us <= 0)
+			status = send_timed(ping, address, &last_send);
+		else
+			status = wait_packet(ping, delay_us);
+	}
+	if (status == -1)
+		return (-1);
+	return (0);
+}
