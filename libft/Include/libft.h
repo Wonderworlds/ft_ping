@@ -59,6 +59,8 @@ size_t	print_lst(void *data, va_list *arg);
 size_t	ft_lstiter_printf(t_list *lst, va_list *va_lst,
 			size_t (*f)(void *, va_list *));
 
+uint16_t	ft_checksum(const void *data, size_t length);
+
 int		ft_isalpha(int c);
 int		ft_isdigit(int c);
 int		ft_isalnum(int c);
