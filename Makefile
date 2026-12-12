@@ -23,7 +23,7 @@ INCLUDEDIR			:=	./includes libft/Include
 OBJDIR				:=	./obj
 DEBUGDIR			:=	./debugobj
 
-SRCS				:=	main.c
+SRCS				:=	main.c parse.c usage.c
 
 CC					:=	cc
 RM					:=	rm
@@ -36,7 +36,7 @@ TARGET				:=	$(NAME)
 OUTDIR				:=	$(OBJDIR)
 
 ifdef DEBUG
-	OPTFLAG			:=	-g3
+	OPTFLAG			:=	-g3 -DDEBUG
 	TARGET			:=	$(DEBUGNAME)
 	OUTDIR			:=	$(DEBUGDIR)
 endif
@@ -54,7 +54,7 @@ $(TARGET)			:	$(OBJS) $(LIBFT)
 	$(CC) $(CCFLAGS) $(OPTFLAG) -o $@ $(OBJS) $(LIBFT) $(LIBFLAGS)
 
 ifndef DEBUG
-$(DEBUGNAME)		:
+$(DEBUGNAME)		:	FORCE
 	$(MAKE) $(DEBUGNAME) DEBUG=1
 endif
 
@@ -89,3 +89,5 @@ down				:
 .PHONY				:	all clean fclean re debug up shell down
 
 -include	$(DEPS)
+
+FORCE				:

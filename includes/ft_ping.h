@@ -1,20 +1,32 @@
 #ifndef FT_PING_H
 # define FT_PING_H
 
-# include <stdlib.h>
-# include <string.h>
-# include <unistd.h>
+# include <getopt.h>
+# include <sysexits.h>
 
 # include "libft.h"
+# include "ft_log.h"
+
+# define OPT_HELP 256
+# define OPT_USAGE 257
+
+typedef enum e_parse
+{
+	PARSE_OK,
+	PARSE_EXIT,
+	PARSE_ERROR
+}	t_parse;
 
 typedef struct s_ping
 {
-    int count;         // Number of packets to send
-    int interval;      // Interval between packets in seconds
-    int ttl;           // Time to live for packets
-    int verbose;       // Verbose output flag
-    char *destination; // Destination IP or DNS name
-} t_ping;
+	int		verbose;
+	int		host_count;
+	char	**hosts;
+}	t_ping;
 
+t_parse	parse_args(int argc, char **argv, t_ping *ping);
+void	print_help(void);
+void	print_usage(void);
+t_parse	usage_error(void);
 
 #endif

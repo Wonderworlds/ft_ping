@@ -5,3 +5,4 @@ debugobj/
 *.o
 *.d
 *.a
+reference.txt
