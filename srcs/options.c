@@ -30,6 +30,8 @@ t_parse	handle_value(int option, t_ping *ping)
 	status = 0;
 	if (option == OPT_TTL)
 		status = parse_number(optarg, 1, 255, &ping->ttl);
+	else if (option == 'T')
+		status = parse_number(optarg, 0, 255, &ping->tos);
 	if (status == -1)
 		return (PARSE_ERROR);
 	return (PARSE_OK);

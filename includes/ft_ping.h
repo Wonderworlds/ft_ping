@@ -54,6 +54,7 @@ typedef struct s_ping
 	uint16_t	sequence;
 	t_stats		stats;
 	int			ttl;
+	int			tos;
 }	t_ping;
 
 typedef struct s_packet

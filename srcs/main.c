@@ -32,6 +32,7 @@ int	main(int argc, char **argv)
 	int		status;
 
 	ping = (t_ping){0};
+	ping.tos = -1;
 	result = parse_args(argc, argv, &ping);
 	if (result == PARSE_EXIT)
 		return (0);

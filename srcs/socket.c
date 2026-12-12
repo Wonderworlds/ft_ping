@@ -14,6 +14,8 @@ static int	configure_socket(int fd, const t_ping *ping)
 {
 	if (ping->ttl > 0 && set_option(fd, IPPROTO_IP, IP_TTL, ping->ttl) == -1)
 		return (-1);
+	if (ping->tos >= 0 && set_option(fd, IPPROTO_IP, IP_TOS, ping->tos) == -1)
+		return (-1);
 	return (0);
 }
 
