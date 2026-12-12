@@ -25,6 +25,8 @@ static t_parse	handle_option(int option, char **argv, t_ping *ping)
 {
 	if (option == 'v')
 		ping->verbose = 1;
+	else if (option == 'r')
+		ping->dont_route = 1;
 	else if (option == 'T' || option == OPT_TTL)
 		return (handle_value(option, ping));
 	else if (option == ':')
@@ -48,6 +50,7 @@ static t_parse	parse_options(int argc, char **argv, t_ping *ping)
 {
 	static const struct option	long_options[] = {
 	{"verbose", no_argument, NULL, 'v'},
+	{"ignore-routing", no_argument, NULL, 'r'},
 	{"ttl", required_argument, NULL, OPT_TTL},
 	{"tos", required_argument, NULL, 'T'},
 	{"help", no_argument, NULL, OPT_HELP},
@@ -60,7 +63,7 @@ static t_parse	parse_options(int argc, char **argv, t_ping *ping)
 	result = PARSE_OK;
 	while (result == PARSE_OK)
 	{
-		option = getopt_long(argc, argv, ":vT:", long_options, NULL);
+		option = getopt_long(argc, argv, ":vrT:", long_options, NULL);
 		if (option == -1)
 			break ;
 		result = handle_option(option, argv, ping);

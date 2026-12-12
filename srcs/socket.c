@@ -16,6 +16,9 @@ static int	configure_socket(int fd, const t_ping *ping)
 		return (-1);
 	if (ping->tos >= 0 && set_option(fd, IPPROTO_IP, IP_TOS, ping->tos) == -1)
 		return (-1);
+	if (ping->dont_route
+		&& set_option(fd, SOL_SOCKET, SO_DONTROUTE, 1) == -1)
+		return (-1);
 	return (0);
 }
 
