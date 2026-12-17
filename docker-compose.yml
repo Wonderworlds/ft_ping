@@ -1,6 +1,6 @@
 # to go in container
-# make shell 
-# ./ft_ping target
+# make shell
+# ./ft_ping google.com    (reference: ping google.com, inetutils-2.0)
 
 services:
   ft_ping:
@@ -15,25 +15,5 @@ services:
     cap_add:
       - NET_RAW      # raw ICMP socket
       - NET_ADMIN    # tc / iptables to simulate loss, drop, TTL errors
-    networks:
-      pingnet:
-        ipv4_address: 10.42.0.10
     stdin_open: true
     tty: true
-
-  # Second host to ping on the same LAN (also resolvable as "target")
-  target:
-    image: debian:bookworm-slim
-    container_name: ft_ping_target
-    hostname: target
-    command: ["sleep", "infinity"]
-    networks:
-      pingnet:
-        ipv4_address: 10.42.0.20
-
-networks:
-  pingnet:
-    driver: bridge
-    ipam:
-      config:
-        - subnet: 10.42.0.0/24
