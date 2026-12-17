@@ -1,93 +1,40 @@
 #include "ft_ping.h"
 
-static t_parse	missing_argument(char **argv)
+static int	load_options(t_args *args, t_ping *ping)
 {
-	if (optopt > 0 && optopt < OPT_HELP)
-		ft_fprintf(STDERR_FILENO,
-			"ft_ping: option requires an argument -- '%c'\n", optopt);
-	else
-		ft_fprintf(STDERR_FILENO, "ft_ping: option '%s' requires an argument\n",
-			argv[optind - 1]);
-	return (usage_error());
+	const t_opt	options[] = {
+	{'r', "ignore-routing", ARG_FLAG, &ping->dont_route, 0, 0, NULL,
+		"send directly to a host on an attached network", NULL},
+	{0, "ttl", ARG_INT, &ping->ttl, 1, 255, "N",
+		"specify N as time-to-live", NULL},
+	{'T', "tos", ARG_INT, &ping->tos, 0, 255, "NUM",
+		"set type of service (TOS) to NUM", NULL},
+	{'v', "verbose", ARG_FLAG, &ping->verbose, 0, 0, NULL,
+		"verbose output", NULL},
+	{'w', "timeout", ARG_INT, &ping->timeout, 1, INT_MAX, "N",
+		"stop after N seconds", NULL},
+	{'l', "preload", ARG_INT, &ping->preload, 0, INT_MAX, "NUMBER",
+		"send NUMBER packets as fast as possible before falling into normal "
+		"mode of behavior (root only)", NULL},
+	{'?', "help", ARG_HELP, NULL, 0, 0, NULL, "give this help list", NULL},
+	{0, "usage", ARG_USAGE, NULL, 0, 0, NULL,
+		"give a short usage message", NULL},
+	{0}};
+
+	return (ft_args_load(args, options));
 }
 
-static t_parse	invalid_option(char **argv)
+t_args_status	parse_args(int argc, char **argv, t_ping *ping)
 {
-	if (optopt > 0 && optopt < OPT_HELP)
-		ft_fprintf(STDERR_FILENO, "ft_ping: invalid option -- '%c'\n", optopt);
-	else
-		ft_fprintf(STDERR_FILENO, "ft_ping: unrecognized option '%s'\n",
-			argv[optind - 1]);
-	return (usage_error());
-}
+	t_args	args;
 
-static t_parse	handle_option(int option, char **argv, t_ping *ping)
-{
-	if (option == 'v')
-		ping->verbose = 1;
-	else if (option == 'r')
-		ping->dont_route = 1;
-	else if (option == 'T' || option == 'w' || option == 'l'
-		|| option == OPT_TTL)
-		return (handle_value(option, ping));
-	else if (option == ':')
-		return (missing_argument(argv));
-	else if (option == OPT_HELP || (option == '?' && optopt == '?'))
-	{
-		print_help();
-		return (PARSE_EXIT);
-	}
-	else if (option == OPT_USAGE)
-	{
-		print_usage();
-		return (PARSE_EXIT);
-	}
-	else
-		return (invalid_option(argv));
-	return (PARSE_OK);
-}
-
-static t_parse	parse_options(int argc, char **argv, t_ping *ping)
-{
-	static const struct option	long_options[] = {
-	{"verbose", no_argument, NULL, 'v'},
-	{"ignore-routing", no_argument, NULL, 'r'},
-	{"ttl", required_argument, NULL, OPT_TTL},
-	{"tos", required_argument, NULL, 'T'},
-	{"timeout", required_argument, NULL, 'w'},
-	{"preload", required_argument, NULL, 'l'},
-	{"help", no_argument, NULL, OPT_HELP},
-	{"usage", no_argument, NULL, OPT_USAGE},
-	{NULL, 0, NULL, 0}};
-	int							option;
-	t_parse						result;
-
-	opterr = 0;
-	result = PARSE_OK;
-	while (result == PARSE_OK)
-	{
-		option = getopt_long(argc, argv, ":vrT:w:l:", long_options, NULL);
-		if (option == -1)
-			break ;
-		result = handle_option(option, argv, ping);
-	}
-	return (result);
-}
-
-t_parse	parse_args(int argc, char **argv, t_ping *ping)
-{
-	t_parse	result;
-
-	result = parse_options(argc, argv, ping);
-	if (result != PARSE_OK)
-		return (result);
-	if (optind == argc)
-	{
-		ft_fprintf(STDERR_FILENO, "ft_ping: missing host operand\n");
-		return (usage_error());
-	}
-	ping->hosts = argv + optind;
-	ping->host_count = argc - optind;
+	ft_args_init(&args, "ft_ping", "HOST ...",
+		"Send ICMP ECHO_REQUEST packets to network hosts.");
+	load_options(&args, ping);
+	ft_args_set_operands(&args, 1, -1, "missing host operand");
+	if (ft_args_parse(&args, argc, argv) != ARGS_OK)
+		return (ft_args_status(&args));
+	ping->hosts = ft_args_get(&args, &ping->host_count);
 	LOG_DEBUG("verbose=%d host_count=%d", ping->verbose, ping->host_count);
-	return (PARSE_OK);
+	return (ARGS_OK);
 }

@@ -27,16 +27,16 @@ static int	run(t_ping *ping)
 
 int	main(int argc, char **argv)
 {
-	t_ping	ping;
-	t_parse	result;
-	int		status;
+	t_ping			ping;
+	t_args_status	result;
+	int				status;
 
 	ping = (t_ping){0};
 	ping.tos = -1;
 	result = parse_args(argc, argv, &ping);
-	if (result == PARSE_EXIT)
+	if (result == ARGS_EXIT)
 		return (0);
-	if (result == PARSE_ERROR)
+	if (result == ARGS_ERROR)
 		return (EX_USAGE);
 	ping.fd = open_socket(&ping);
 	if (ping.fd == -1)

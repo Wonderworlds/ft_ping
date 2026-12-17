@@ -2,7 +2,6 @@
 # define FT_PING_H
 
 # include <errno.h>
-# include <getopt.h>
 # include <limits.h>
 # include <math.h>
 # include <string.h>
@@ -20,19 +19,9 @@
 # include "libft.h"
 # include "ft_log.h"
 
-# define OPT_HELP 256
-# define OPT_USAGE 257
-# define OPT_TTL 258
 # define DATA_SIZE 56
 # define BUFFER_SIZE 1500
 # define INTERVAL_US 1000000L
-
-typedef enum e_parse
-{
-	PARSE_OK,
-	PARSE_EXIT,
-	PARSE_ERROR
-}	t_parse;
 
 typedef struct s_stats
 {
@@ -75,10 +64,7 @@ typedef struct s_reply
 	long			rtt_us;
 }	t_reply;
 
-t_parse	parse_args(int argc, char **argv, t_ping *ping);
-void	print_help(void);
-void	print_usage(void);
-t_parse	usage_error(void);
+t_args_status	parse_args(int argc, char **argv, t_ping *ping);
 int		open_socket(const t_ping *ping);
 int		send_echo(t_ping *ping, const struct sockaddr_in *address);
 int		resolve_destination(const char *host, struct sockaddr_in *address);
@@ -94,6 +80,5 @@ void		print_stats(const char *host, const t_stats *stats);
 void		print_hex(unsigned int value, int width);
 void		handle_error(const t_ping *ping, const uint8_t *buffer,
 				size_t size);
-t_parse		handle_value(int option, t_ping *ping);
 
 #endif

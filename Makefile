@@ -23,8 +23,8 @@ INCLUDEDIR			:=	./includes libft/Include
 OBJDIR				:=	./obj
 DEBUGDIR			:=	./debugobj
 
-SRCS				:=	main.c parse.c usage.c resolve.c socket.c send.c recv.c \
-						print.c loop.c stats.c error.c options.c
+SRCS				:=	main.c parse.c resolve.c socket.c send.c recv.c \
+						print.c loop.c stats.c error.c
 
 CC					:=	cc
 RM					:=	rm
