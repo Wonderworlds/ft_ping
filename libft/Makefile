@@ -24,6 +24,12 @@ SRCS_FILES	=	ft_atoi.c ft_bzero.c ft_calloc.c ft_convert.c ft_getaddr.c \
 				ft_strrchr.c ft_strtrim.c ft_struct_utils.c ft_substr.c \
 				ft_tohex.c ft_tolower.c ft_toupper.c ft_utils.c ft_fprintf.c \
 				ft_checksum.c
+ARGS_PATH	=	ft_args/
+ARGS_FILES	=	ft_args_init.c ft_args_add.c ft_args_find.c \
+				ft_args_number.c ft_args_apply.c ft_args_parse.c \
+				ft_args_operands.c ft_args_error.c ft_args_line.c \
+				ft_args_help.c ft_args_usage.c
+SRCS_FILES	+=	$(addprefix $(ARGS_PATH), $(ARGS_FILES))
 SRCS		=	$(addprefix $(SRCS_PATH), $(SRCS_FILES))
 OBJS		=	$(SRCS:.c=.o)
 INCLUDE		=	Include/
